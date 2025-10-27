@@ -1,0 +1,151 @@
+import random
+import pygame
+import time
+import json
+import numpy as np
+import os
+
+print("Загрузка Joi...")
+random_time = random.randint(1, 5)
+time.sleep(random_time)
+
+pygame.mixer.init()
+pygame.mixer.music.load('Blade_Runner_2049_-_Joi_notification_(Zvyki.com).mp3')
+pygame.mixer.music.play()
+print("Загруза Joi завершена...")
+
+start_time = time.time()
+while pygame.mixer.music.get_busy() and (time.time() - start_time) < 7:
+    time.sleep(0.5)
+
+class Joi:
+    def __init__(self, name):
+        self.name = name
+        self.memory_file = "joi_memory.json"
+        self.load_memory()
+
+    def load_memory(self):
+        try:
+            if not os.path.exists(self.memory_file):
+
+                self.user_name = ""
+                self.user_age = 0
+                self.memories = []
+                self.mood_vector = np.array([0.5, 0.3, 0.2])
+                self.save_memory()
+                print("Созд.файл")
+            else:
+                with open(self.memory_file, 'r', encoding='utf-8') as f:
+                    data = json.load(f)
+
+                self.user_name = data.get("user_name", "")
+                self.user_age = data.get("user_age", 0)
+                self.memories = data.get("memories", [])
+                self.mood_vector = np.array(data.get("mood_vector", [0.5, 0.3, 0.2]))
+
+        except FileExistsError as e:
+            print(f"Оштбка загрузки: {e}")
+            self.user_name = ""
+            self.user_age = 0
+            self.memories = []
+            self.mood_vector = np.array[0.5, 0.3, 0.2]
+            print("Создана новая память Джои")
+
+    def save_memory(self):
+        data = {
+            "user_name": self.user_name,
+            "user_age": self.user_age,
+            "memories": self.memories,
+            "mood_vector": self.mood_vector.tolist()
+        }
+
+        with open(self.memory_file, 'w', encoding='utf-8') as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+
+    def introduce(self):
+        return f"Привет! Я {self.name}. Давай познакомимся"
+
+    def get_to_know_you(self):
+        print("Давай познакомимся")
+
+        self.user_name = input("Как тебя зовут?")
+        age_input = input("Сколько тебе лет?")
+        self.user_age = int(age_input)
+
+        if 11 <= self.user_age <= 19:
+            age_word = "лет"
+        else:
+            last_dight = self.user_age % 10
+            if last_dight == 1:
+                age_word = "год"
+            elif 2 <= last_dight <= 4:
+                age_word = "года"
+            else:
+                age_word = "лет"
+
+        self.memories.append(f"Познакомилась с {self.user_name}")
+        self.save_memory()
+        return f"Приятно познакомиться, {self.user_name}, Тебе {self.user_age} {age_word}"
+
+    def add_memory(self, memory):
+        self.memories.append(memory)
+        self.save_memory()
+        return f"Запомнила: {memory}"
+
+    def change_mood(self, new_mood):
+        mood_map = {
+            "happy": [0.9, 0.1, 0.0],
+            "sad": [0.1, 0.8, 0.1],
+            "neutral": [0.5, 0.3, 0.2],
+            "excited": [0.8, 0.0, 0.2]
+        }
+
+        self.mood_vector = np.array(mood_map.get(new_mood, [0.5, 0.3, 0.2]))
+        self.memories.append(f"Настроение изменено на: {new_mood}")
+        self.save_memory()
+
+        return f"Теперь я чувчтвую себя {new_mood}"
+
+    def get_mood_discription(self):
+
+        joi, sadness, neutral = self.mood_vector
+
+        if joi > 0.7:
+            return "Я очень рада"
+        elif sadness > 0.6:
+            return "Мне грустно"
+        elif neutral > 0.5:
+            return "Все нормально"
+        else:
+            return "Чувствую себя хорошо"
+
+    def show_stats(self):
+        return f"{self.name} Память: {len(self.memories)} записей"
+
+
+if __name__ == "__main__":
+    my_joi = Joi("Joi Assistant")
+
+    if not my_joi.user_name:
+        print(my_joi.introduce())
+        print(my_joi.get_to_know_you())
+    else:
+        print(f"С возращением, {my_joi.user_name}")
+
+    print(my_joi.add_memory("Начали изучать систему памяти"))
+    print(my_joi.change_mood("happy"))
+    print(my_joi.get_mood_discription())
+    print(my_joi.show_stats())
+
+    print(f"\nJoi помнит: {len(my_joi.memories)} вещей")
+    for memory in my_joi.memories:
+        print(f"- {memory}")
+
+
+
+
+
+
+
+
+
